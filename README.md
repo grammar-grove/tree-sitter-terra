@@ -1,23 +1,38 @@
-![GitHub Workflow Status: CI](https://img.shields.io/github/actions/workflow/status/MunifTanjim/tree-sitter-lua/ci.yml?branch=main&label=CI&style=for-the-badge)
+# tree-sitter-terra
 
-# tree-sitter-lua
+[![CI](https://github.com/grammar-grove/tree-sitter-terra/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-terra/actions/workflows/ci.yml)
 
-Lua grammar for tree-sitter.
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Terra, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-- Lua 5.x
-- LuaJIT 2.x
+## Origin
 
-## References
+Forked from [tpkessler/tree-sitter-terra](https://github.com/tpkessler/tree-sitter-terra), itself a fork of
+[MunifTanjim/tree-sitter-lua](https://github.com/MunifTanjim/tree-sitter-lua), and detached from its fork network.
+Upstream changes are merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last
+synced commit.
 
-- [Lua Documentation](https://www.lua.org/docs.html)
+## Use
 
-## Acknowledgement
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
-The [external scanner](/src/scanner.c) was initially based on these repositories:
+## Develop
 
-- [Azganoth/tree-sitter-lua](https://github.com/Azganoth/tree-sitter-lua)
-- [euclidianAce/tree-sitter-teal](https://github.com/euclidianAce/tree-sitter-teal)
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
+```
+
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
 
 ## License
 
-Licensed under the MIT License. Check the [LICENSE](/LICENSE.md) file for details.
+[MIT](LICENSE), with the upstream authors' copyright retained.

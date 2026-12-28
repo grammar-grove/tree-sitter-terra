@@ -21,14 +21,18 @@ const list_seq = (rule, separator, trailing_separator = false) =>
 const optional_block = ($) => alias(optional($._block), $.block);
 
 // namelist ::= Name {',' Name}
-const name_list = ($) => list_seq(field('name', $.identifier), ',');
-const parameter_list = ($) => list_seq(
-  choice(seq(field('name', $.identifier), optional(field('type', seq(':', $.identifier)))),
-         seq('[', $.expression, ']')),
-  ',');
+const name_list = ($) => list_seq(field("name", $.identifier), ",");
+const parameter_list = ($) =>
+  list_seq(
+    choice(
+      seq(field("name", $.identifier), optional(field("type", seq(":", $.identifier)))),
+      seq("[", $.expression, "]"),
+    ),
+    ",",
+  );
 
 module.exports = grammar({
-  name: 'terra',
+  name: "terra",
 
   extras: ($) => [$.comment, /\s/],
 
@@ -47,7 +51,7 @@ module.exports = grammar({
     [$._type, $._array_type, $.expression],
     [$._type, $.expression],
     [$._array_type, $.expression],
-    [$.expand_statement, $._type]
+    [$.expand_statement, $._type],
   ],
 
   supertypes: ($) => [$.statement, $.expression, $.declaration, $.variable],
@@ -56,21 +60,13 @@ module.exports = grammar({
 
   rules: {
     // chunk ::= block
-    chunk: ($) =>
-      seq(
-        optional($.hash_bang_line),
-        repeat($.statement),
-        optional($.return_statement)
-      ),
+    chunk: ($) => seq(optional($.hash_bang_line), repeat($.statement), optional($.return_statement)),
 
     hash_bang_line: (_) => /#.*/,
 
     // block ::= {stat} [retstat]
     _block: ($) =>
-      choice(
-        seq(repeat1($.statement), optional($.return_statement)),
-        seq(repeat($.statement), $.return_statement)
-      ),
+      choice(seq(repeat1($.statement), optional($.return_statement)), seq(repeat($.statement), $.return_statement)),
 
     /*
       stat ::=  ';' |
@@ -115,116 +111,88 @@ module.exports = grammar({
       ),
 
     // retstat ::= return [explist] [';']
-    return_statement: ($) =>
-      seq(
-        'return',
-        optional(alias($._expression_list, $.expression_list)),
-        optional(';')
-      ),
+    return_statement: ($) => seq("return", optional(alias($._expression_list, $.expression_list)), optional(";")),
 
     // ';'
-    empty_statement: (_) => ';',
+    empty_statement: (_) => ";",
 
     // varlist '=' explist
     assignment_statement: ($) =>
       seq(
         alias($._variable_assignment_varlist, $.variable_list),
-        '=',
-        alias($._variable_assignment_explist, $.expression_list)
+        "=",
+        alias($._variable_assignment_explist, $.expression_list),
       ),
     // varlist ::= var {',' var}
-    _variable_assignment_varlist: ($) =>
-      list_seq(field('name', $.variable), ','),
+    _variable_assignment_varlist: ($) => list_seq(field("name", $.variable), ","),
     // explist ::= exp {',' exp}
-    _variable_assignment_explist: ($) =>
-      list_seq(field('value', $.expression), ','),
+    _variable_assignment_explist: ($) => list_seq(field("value", $.expression), ","),
 
     // label ::= '::' Name '::'
-    label_statement: ($) => seq('::', $.identifier, '::'),
+    label_statement: ($) => seq("::", $.identifier, "::"),
 
     // break
-    break_statement: (_) => 'break',
+    break_statement: (_) => "break",
 
     // goto Name
-    goto_statement: ($) => seq('goto', $.identifier),
+    goto_statement: ($) => seq("goto", $.identifier),
 
     // do block end
-    do_statement: ($) => seq('do', field('body', optional_block($)), 'end'),
+    do_statement: ($) => seq("do", field("body", optional_block($)), "end"),
 
     // while exp do block end
     while_statement: ($) =>
-      seq(
-        'while',
-        field('condition', $.expression),
-        'do',
-        field('body', optional_block($)),
-        'end'
-      ),
+      seq("while", field("condition", $.expression), "do", field("body", optional_block($)), "end"),
 
     // repeat block until exp
-    repeat_statement: ($) =>
-      seq(
-        'repeat',
-        field('body', optional_block($)),
-        'until',
-        field('condition', $.expression)
-      ),
+    repeat_statement: ($) => seq("repeat", field("body", optional_block($)), "until", field("condition", $.expression)),
 
     // if exp then block {elseif exp then block} [else block] end
     if_statement: ($) =>
       seq(
-        'if',
-        field('condition', $.expression),
-        'then',
-        field('consequence', optional_block($)),
-        repeat(field('alternative', $.elseif_statement)),
-        optional(field('alternative', $.else_statement)),
-        'end'
+        "if",
+        field("condition", $.expression),
+        "then",
+        field("consequence", optional_block($)),
+        repeat(field("alternative", $.elseif_statement)),
+        optional(field("alternative", $.else_statement)),
+        "end",
       ),
     // elseif exp then block
     elseif_statement: ($) =>
-      seq(
-        'elseif',
-        field('condition', $.expression),
-        'then',
-        field('consequence', optional_block($))
-      ),
+      seq("elseif", field("condition", $.expression), "then", field("consequence", optional_block($))),
     // else block
-    else_statement: ($) => seq('else', field('body', optional_block($))),
+    else_statement: ($) => seq("else", field("body", optional_block($))),
 
     // for Name '=' exp ',' exp [',' exp] do block end
     // for namelist in explist do block end
     for_statement: ($) =>
       seq(
-        'for',
-        field('clause', choice($.for_generic_clause, $.for_numeric_clause)),
-        'do',
-        field('body', optional_block($)),
-        'end'
+        "for",
+        field("clause", choice($.for_generic_clause, $.for_numeric_clause)),
+        "do",
+        field("body", optional_block($)),
+        "end",
       ),
     // namelist in explist
     for_generic_clause: ($) =>
-      seq(
-        alias($._name_list, $.variable_list),
-        'in',
-        alias($._expression_list, $.expression_list)
-      ),
+      seq(alias($._name_list, $.variable_list), "in", alias($._expression_list, $.expression_list)),
     // Name '=' exp ',' exp [',' exp]
     for_numeric_clause: ($) =>
       seq(
-        field('name', $.identifier),
-        '=',
-        field('start', $.expression),
-        ',',
-        field('end', $.expression),
-        optional(seq(',', field('step', $.expression)))
+        field("name", $.identifier),
+        "=",
+        field("start", $.expression),
+        ",",
+        field("end", $.expression),
+        optional(seq(",", field("step", $.expression))),
       ),
 
-    escape_statement: ($) => seq('escape', field('body', optional_block($)), 'end'),
+    escape_statement: ($) => seq("escape", field("body", optional_block($)), "end"),
 
-    emit_statement: ($) => seq('emit', $.expression),
+    emit_statement: ($) => seq("emit", $.expression),
 
-    type_expression: ($) => seq(':', field('type', $._type)),
+    type_expression: ($) => seq(":", field("type", $._type)),
     // function funcname funcbody
     // local function Name funcbody
     // local namelist ['=' explist]
@@ -234,108 +202,50 @@ module.exports = grammar({
         $.function_declaration,
         $.function_pointer_declaration,
         $.struct_declaration,
-        field(
-          'local_declaration',
-          alias($._local_function_declaration, $.function_declaration)
-        ),
-        field(
-          'local_declaration',
-          alias($._local_struct_declaration, $.struct_declaration)
-        ),
-        field('local_declaration', $.variable_declaration),
+        field("local_declaration", alias($._local_function_declaration, $.function_declaration)),
+        field("local_declaration", alias($._local_struct_declaration, $.struct_declaration)),
+        field("local_declaration", $.variable_declaration),
       ),
 
     function_pointer_declaration: ($) =>
-      seq(
-        'terra',
-        field('name', $.identifier),
-        '::',
-        choice(
-          $.function_pointer,
-          $.expression
-        )
-      ),
+      seq("terra", field("name", $.identifier), "::", choice($.function_pointer, $.expression)),
 
-    struct_declaration: ($) =>
-      seq(
-        'struct',
-        field('name', $.identifier),
-        optional(field('body', $._struct_body))
-      ),
+    struct_declaration: ($) => seq("struct", field("name", $.identifier), optional(field("body", $._struct_body))),
 
     _struct_body: ($) =>
-      seq(
-        '{',
-        optional(list_seq(seq(
-          field('name', $.identifier),
-          ':',
-          field('type', $._type),
-          ),
-          /[,\n]/,
-          true
-          )),
-        '}'
-      ),
+      seq("{", optional(list_seq(seq(field("name", $.identifier), ":", field("type", $._type)), /[,\n]/, true)), "}"),
 
     _local_struct_declaration: ($) =>
-      seq(
-        'local',
-        'struct',
-        field('name', $.identifier),
-        optional(field('body', $._struct_body))
-      ),
+      seq("local", "struct", field("name", $.identifier), optional(field("body", $._struct_body))),
 
-    expand_statement: ($) => seq('[', $.expression, ']'),
-
+    expand_statement: ($) => seq("[", $.expression, "]"),
 
     // function funcname funcbody
-    function_declaration: ($) =>
-        seq(choice('function', 'terra'), field('name', $._function_name), $._function_body),
+    function_declaration: ($) => seq(choice("function", "terra"), field("name", $._function_name), $._function_body),
     // local function Name funcbody
     _local_function_declaration: ($) =>
-      seq('local', choice('function', 'terra'), field('name', $.identifier), $._function_body),
+      seq("local", choice("function", "terra"), field("name", $.identifier), $._function_body),
     // funcname ::= Name {'.' Name} [':' Name]
     _function_name: ($) =>
       choice(
         $._function_name_prefix_expression,
-        alias(
-          $._function_name_method_index_expression,
-          $.method_index_expression
-        )
+        alias($._function_name_method_index_expression, $.method_index_expression),
       ),
     _function_name_prefix_expression: ($) =>
-      choice(
-        $.identifier,
-        alias($._function_name_dot_index_expression, $.dot_index_expression)
-      ),
+      choice($.identifier, alias($._function_name_dot_index_expression, $.dot_index_expression)),
     _function_name_dot_index_expression: ($) =>
-      seq(
-        field('table', $._function_name_prefix_expression),
-        '.',
-        field('field', $.identifier)
-      ),
+      seq(field("table", $._function_name_prefix_expression), ".", field("field", $.identifier)),
     _function_name_method_index_expression: ($) =>
-      seq(
-        field('table', $._function_name_prefix_expression),
-        ':',
-        field('method', $.identifier)
-      ),
+      seq(field("table", $._function_name_prefix_expression), ":", field("method", $.identifier)),
 
     // local namelist ['=' explist]
     variable_declaration: ($) =>
       seq(
-        seq(choice('local', 'var')),
-        choice(
-          alias($._att_name_list, $.variable_list),
-          alias($._local_variable_assignment, $.assignment_statement)
-        )
+        seq(choice("local", "var")),
+        choice(alias($._att_name_list, $.variable_list), alias($._local_variable_assignment, $.assignment_statement)),
       ),
     _local_variable_assignment: ($) =>
-      seq(
-        alias($._att_name_list, $.variable_list),
-        '=',
-        alias($._variable_assignment_explist, $.expression_list)
-      ),
+      seq(alias($._att_name_list, $.variable_list), "=", alias($._variable_assignment_explist, $.expression_list)),
     // namelist ::= Name {',' Name}
     _name_list: ($) => name_list($),
 
@@ -343,22 +253,16 @@ module.exports = grammar({
     _att_name_list: ($) =>
       list_seq(
         seq(
-          choice(
-            seq('[', $.expression, ']'),
-            field('name', $.identifier)
-          ),
-          optional(choice(
-            $.type_expression,
-            field('attribute', alias($._attrib, $.attribute))
-          ))
+          choice(seq("[", $.expression, "]"), field("name", $.identifier)),
+          optional(choice($.type_expression, field("attribute", alias($._attrib, $.attribute)))),
         ),
-        ','
+        ",",
       ),
     // attrib ::= [‘<’ Name ‘>’]
-    _attrib: ($) => seq('<', $.identifier, '>'),
+    _attrib: ($) => seq("<", $.identifier, ">"),
 
     // explist ::= exp {',' exp}
-    _expression_list: ($) => list_seq($.expression, ','),
+    _expression_list: ($) => list_seq($.expression, ","),
 
     /*
       exp ::=  nil | false | true | Numeral | LiteralString | '...' | functiondef |
@@ -388,116 +292,85 @@ module.exports = grammar({
         $.struct_definition,
         $.expand_statement,
         $.cast_type,
-        $.address
+        $.address,
       ),
 
     // nil
-    nil: (_) => 'nil',
+    nil: (_) => "nil",
 
     // false
-    false: (_) => 'false',
+    false: (_) => "false",
 
     // true
-    true: (_) => 'true',
+    true: (_) => "true",
 
-    primitive_type: (_) => token(choice(
-      'bool',
-      'rawstring',
-      'int',
-      'uint',
-      'double',
-      'float',
-      'opaque',
-      ...[8, 16, 32, 64].map(n => `int${n}`),
-      ...[8, 16, 32, 64].map(n => `uint${n}`),
-    )),
+    primitive_type: (_) =>
+      token(
+        choice(
+          "bool",
+          "rawstring",
+          "int",
+          "uint",
+          "double",
+          "float",
+          "opaque",
+          ...[8, 16, 32, 64].map((n) => `int${n}`),
+          ...[8, 16, 32, 64].map((n) => `uint${n}`),
+        ),
+      ),
 
     // quote block in block end
     quote_statement: ($) =>
-      seq(
-        'quote',
-        field('body', optional_block($)),
-        optional(field('statements', $.quote_extra_statement)),
-        'end'
-      ),
-    quote_extra_statement: ($) => seq('in', $.expression),
+      seq("quote", field("body", optional_block($)), optional(field("statements", $.quote_extra_statement)), "end"),
+    quote_extra_statement: ($) => seq("in", $.expression),
 
+    short_quote: ($) => seq("`", field("statement", $.expression)),
 
-    short_quote: ($) => seq('`', field('statement', $.expression)),
+    cast_type: ($) => seq("[", field("type", $._type), "]", "(", $.expression, ")"),
 
-    cast_type: ($) => seq('[', field('type', $._type), ']', '(', $.expression, ')'),
-
-    address: ($) => seq('&', $.expression),
+    address: ($) => seq("&", $.expression),
 
     // symbol(exp)
-    symbol_statement: ($) => seq('symbol', '(', optional($._type), ')'),
-    sizeof_statement: ($) => seq('sizeof', '(', field('type', $._type), ')'),
+    symbol_statement: ($) => seq("symbol", "(", optional($._type), ")"),
+    sizeof_statement: ($) => seq("sizeof", "(", field("type", $._type), ")"),
 
-    function_pointer: ($) => 
-    seq(
-      choice(
-        field('argument_type', $._type),
-        seq('{', optional(list_seq(field('argument_type', $._type), ',')), '}')
-      ),
-     '->',
-     choice(
-       field('return_type', $._type),
-       seq('{', optional(list_seq(field('return_type', $._type), ',')), '}')
-     )
-    ),
-
-    _array_type: ($) =>
+    function_pointer: ($) =>
       seq(
         choice(
-          field('type', $.variable),
-          seq('[', $.variable, ']')
+          field("argument_type", $._type),
+          seq("{", optional(list_seq(field("argument_type", $._type), ",")), "}"),
         ),
-        '[',
-        field('size', $.expression),
-        ']'
+        "->",
+        choice(field("return_type", $._type), seq("{", optional(list_seq(field("return_type", $._type), ",")), "}")),
       ),
-    _type: ($) => choice(
-      $.primitive_type,
-      $.variable,
-      seq('[', $.expression, ']'),
-      $._array_type),
-    
+
+    _array_type: ($) =>
+      seq(choice(field("type", $.variable), seq("[", $.variable, "]")), "[", field("size", $.expression), "]"),
+    _type: ($) => choice($.primitive_type, $.variable, seq("[", $.expression, "]"), $._array_type),
+
     // Numeral
     number: (_) => {
       function number_literal(digits, exponent_marker, exponent_digits) {
         return choice(
           seq(digits, /U?L{0,2}/i),
           seq(
-            choice(
-              seq(optional(digits), optional('.'), digits),
-              seq(digits, optional('.'), optional(digits))
-            ),
+            choice(seq(optional(digits), optional("."), digits), seq(digits, optional("."), optional(digits))),
             optional(
               seq(
-                choice(
-                  exponent_marker.toLowerCase(),
-                  exponent_marker.toUpperCase()
-                ),
-                seq(optional(choice('-', '+')), exponent_digits)
-              )
+                choice(exponent_marker.toLowerCase(), exponent_marker.toUpperCase()),
+                seq(optional(choice("-", "+")), exponent_digits),
+              ),
             ),
-            optional(choice('i', 'I'))
-          )
+            optional(choice("i", "I")),
+          ),
         );
       }
 
       const decimal_digits = /[0-9]+/;
-      const decimal_literal = number_literal(
-        decimal_digits,
-        'e',
-        decimal_digits
-      );
+      const decimal_literal = number_literal(decimal_digits, "e", decimal_digits);
 
       const hex_digits = /[a-fA-F0-9]+/;
-      const hex_literal = seq(
-        choice('0x', '0X'),
-        number_literal(hex_digits, 'p', decimal_digits)
-      );
+      const hex_literal = seq(choice("0x", "0X"), number_literal(hex_digits, "p", decimal_digits));
 
       return token(choice(decimal_literal, hex_literal));
     },
@@ -508,233 +381,147 @@ module.exports = grammar({
     _quote_string: ($) =>
       choice(
         seq(
-          field('start', alias('"', '"')),
-          field(
-            'content',
-            optional(alias($._doublequote_string_content, $.string_content))
-          ),
-          field('end', alias('"', '"'))
+          field("start", alias('"', '"')),
+          field("content", optional(alias($._doublequote_string_content, $.string_content))),
+          field("end", alias('"', '"')),
         ),
         seq(
-          field('start', alias("'", "'")),
-          field(
-            'content',
-            optional(alias($._singlequote_string_content, $.string_content))
-          ),
-          field('end', alias("'", "'"))
-        )
+          field("start", alias("'", "'")),
+          field("content", optional(alias($._singlequote_string_content, $.string_content))),
+          field("end", alias("'", "'")),
+        ),
       ),
 
-    _doublequote_string_content: ($) =>
-      repeat1(choice(token.immediate(prec(1, /[^"\\]+/)), $.escape_sequence)),
+    _doublequote_string_content: ($) => repeat1(choice(token.immediate(prec(1, /[^"\\]+/)), $.escape_sequence)),
 
-    _singlequote_string_content: ($) =>
-      repeat1(choice(token.immediate(prec(1, /[^'\\]+/)), $.escape_sequence)),
+    _singlequote_string_content: ($) => repeat1(choice(token.immediate(prec(1, /[^'\\]+/)), $.escape_sequence)),
 
     _block_string: ($) =>
       seq(
-        field('start', alias($._block_string_start, '[[')),
-        field('content', alias($._block_string_content, $.string_content)),
-        field('end', alias($._block_string_end, ']]'))
+        field("start", alias($._block_string_start, "[[")),
+        field("content", alias($._block_string_content, $.string_content)),
+        field("end", alias($._block_string_end, "]]")),
       ),
 
     escape_sequence: () =>
       token.immediate(
-        seq(
-          '\\',
-          choice(
-            /[\nabfnrtv\\'"]/,
-            /z\s*/,
-            /[0-9]{1,3}/,
-            /x[0-9a-fA-F]{2}/,
-            /u\{[0-9a-fA-F]+\}/
-          )
-        )
+        seq("\\", choice(/[\nabfnrtv\\'"]/, /z\s*/, /[0-9]{1,3}/, /x[0-9a-fA-F]{2}/, /u\{[0-9a-fA-F]+\}/)),
       ),
 
     // '...'
-    vararg_expression: (_) => '...',
+    vararg_expression: (_) => "...",
 
     // functiondef ::= function funcbody
-    function_definition: ($) => seq(choice('function', 'terra'), $._function_body),
+    function_definition: ($) => seq(choice("function", "terra"), $._function_body),
     // funcbody ::= '(' [parlist] ')' block end
-    _function_body: ($) =>
-      seq(
-        field('parameters', $.parameters),
-        field('body', optional_block($)),
-        'end'
-      ),
+    _function_body: ($) => seq(field("parameters", $.parameters), field("body", optional_block($)), "end"),
 
-    struct_definition: ($) => seq('struct', $._struct_body),
+    struct_definition: ($) => seq("struct", $._struct_body),
 
     // '(' [parlist] ')'
     parameters: ($) =>
       seq(
-        '(',
+        "(",
         optional($._parameter_list),
-        ')',
+        ")",
         optional(
-          choice(
-            field('return', $.type_expression),
-            field('return', seq(':', '{', optional($._type_list), '}'))
-          )
-          )
+          choice(field("return", $.type_expression), field("return", seq(":", "{", optional($._type_list), "}"))),
         ),
-    _type_list: ($) =>
-      list_seq($.identifier, ','),
+      ),
+    _type_list: ($) => list_seq($.identifier, ","),
     // parlist ::= namelist [',' '...'] | '...'
     _parameter_list: ($) =>
-      choice(
-        seq(parameter_list($), optional(seq(',', $.vararg_expression))),
-        $.vararg_expression
-      ),
+      choice(seq(parameter_list($), optional(seq(",", $.vararg_expression))), $.vararg_expression),
 
     // prefixexp ::= var | functioncall | '(' exp ')'
-    _prefix_expression: ($) =>
-      prec(1, choice($.variable, $.function_call, $.parenthesized_expression)),
+    _prefix_expression: ($) => prec(1, choice($.variable, $.function_call, $.parenthesized_expression)),
 
     // var ::=  Name | prefixexp [ exp ] | prefixexp . Name
-    variable: ($) =>
-      choice($.identifier, $.bracket_index_expression, $.dot_index_expression),
+    variable: ($) => choice($.identifier, $.bracket_index_expression, $.dot_index_expression),
     // prefixexp [ exp ]
-    bracket_index_expression: ($) =>
-      seq(
-        field('table', $._prefix_expression),
-        '[',
-        field('field', $.expression),
-        ']'
-      ),
+    bracket_index_expression: ($) => seq(field("table", $._prefix_expression), "[", field("field", $.expression), "]"),
     // prefixexp . Name
     dot_index_expression: ($) =>
-      seq(
-        field('table', $._prefix_expression),
-        '.',
-        choice(
-          field('field', $.identifier),
-          seq('[', $.expression, ']')
-        )
-    ),
+      seq(field("table", $._prefix_expression), ".", choice(field("field", $.identifier), seq("[", $.expression, "]"))),
 
     // functioncall ::=  prefixexp args | prefixexp ':' Name args
     function_call: ($) =>
-      seq(
-        field('name', choice($._prefix_expression, $.method_index_expression)),
-        field('arguments', $.arguments)
-      ),
+      seq(field("name", choice($._prefix_expression, $.method_index_expression)), field("arguments", $.arguments)),
     // prefixexp ':' Name
-    method_index_expression: ($) =>
-      seq(
-        field('table', $._prefix_expression),
-        ':',
-        field('method', $.identifier)
-      ),
+    method_index_expression: ($) => seq(field("table", $._prefix_expression), ":", field("method", $.identifier)),
     // args ::=  '(' [explist] ')' | tableconstructor | LiteralString
-    arguments: ($) =>
-      choice(
-        seq('(', optional(list_seq($.expression, ',')), ')'),
-        $.table_constructor,
-        $.string
-      ),
+    arguments: ($) => choice(seq("(", optional(list_seq($.expression, ",")), ")"), $.table_constructor, $.string),
 
     // '(' exp ')'
-    parenthesized_expression: ($) => seq('(', $.expression, ')'),
+    parenthesized_expression: ($) => seq("(", $.expression, ")"),
 
     // tableconstructor ::= '{' [fieldlist] '}'
-    table_constructor: ($) => seq('{', optional($._field_list), '}'),
+    table_constructor: ($) => seq("{", optional($._field_list), "}"),
     // fieldlist ::= field {fieldsep field} [fieldsep]
     _field_list: ($) => list_seq($.field, $._field_sep, true),
     // fieldsep ::= ',' | ';'
-    _field_sep: (_) => choice(',', ';'),
+    _field_sep: (_) => choice(",", ";"),
     // field ::= '[' exp ']' '=' exp | Name '=' exp | exp
     field: ($) =>
       choice(
-        seq(
-          '[',
-          field('name', $.expression),
-          ']',
-          '=',
-          field('value', $.expression)
-        ),
-        seq(field('name', $.identifier), '=', field('value', $.expression)),
-        field('value', $.expression)
+        seq("[", field("name", $.expression), "]", "=", field("value", $.expression)),
+        seq(field("name", $.identifier), "=", field("value", $.expression)),
+        field("value", $.expression),
       ),
 
     // exp binop exp
     binary_expression: ($) =>
       choice(
         ...[
-          ['or', PREC.OR],
-          ['and', PREC.AND],
-          ['<', PREC.COMPARE],
-          ['<=', PREC.COMPARE],
-          ['==', PREC.COMPARE],
-          ['~=', PREC.COMPARE],
-          ['>=', PREC.COMPARE],
-          ['>', PREC.COMPARE],
-          ['|', PREC.BIT_OR],
-          ['~', PREC.BIT_NOT],
-          ['&', PREC.BIT_AND],
-          ['<<', PREC.BIT_SHIFT],
-          ['>>', PREC.BIT_SHIFT],
-          ['+', PREC.PLUS],
-          ['-', PREC.PLUS],
-          ['*', PREC.MULTI],
-          ['/', PREC.MULTI],
-          ['//', PREC.MULTI],
-          ['%', PREC.MULTI],
+          ["or", PREC.OR],
+          ["and", PREC.AND],
+          ["<", PREC.COMPARE],
+          ["<=", PREC.COMPARE],
+          ["==", PREC.COMPARE],
+          ["~=", PREC.COMPARE],
+          [">=", PREC.COMPARE],
+          [">", PREC.COMPARE],
+          ["|", PREC.BIT_OR],
+          ["~", PREC.BIT_NOT],
+          ["&", PREC.BIT_AND],
+          ["<<", PREC.BIT_SHIFT],
+          [">>", PREC.BIT_SHIFT],
+          ["+", PREC.PLUS],
+          ["-", PREC.PLUS],
+          ["*", PREC.MULTI],
+          ["/", PREC.MULTI],
+          ["//", PREC.MULTI],
+          ["%", PREC.MULTI],
         ].map(([operator, precedence]) =>
-          prec.left(
-            precedence,
-            seq(
-              field('left', $.expression),
-              operator,
-              field('right', $.expression)
-            )
-          )
+          prec.left(precedence, seq(field("left", $.expression), operator, field("right", $.expression))),
         ),
         ...[
-          ['..', PREC.CONCAT],
-          ['^', PREC.POWER],
+          ["..", PREC.CONCAT],
+          ["^", PREC.POWER],
         ].map(([operator, precedence]) =>
-          prec.right(
-            precedence,
-            seq(
-              field('left', $.expression),
-              operator,
-              field('right', $.expression)
-            )
-          )
-        )
+          prec.right(precedence, seq(field("left", $.expression), operator, field("right", $.expression))),
+        ),
       ),
 
     // unop exp
-    unary_expression: ($) =>
-      prec.left(
-        PREC.UNARY,
-        seq(choice('not', '#', '-', '~'), field('operand', $.expression))
-      ),
+    unary_expression: ($) => prec.left(PREC.UNARY, seq(choice("not", "#", "-", "~"), field("operand", $.expression))),
 
     // Name
     identifier: (_) => {
-      const identifier_start =
-        /[^\p{Control}\s+\-*/%^#~|<>=(){}\[\];:,.\\'`"\d]/;
-      const identifier_continue =
-        /[^\p{Control}\s+\-*/%^#~|<>=(){}\[\];:,.\\'`"]*/;
+      const identifier_start = /[^\p{Control}\s+\-*/%^#~|<>=(){}\[\];:,.\\'`"\d]/;
+      const identifier_continue = /[^\p{Control}\s+\-*/%^#~|<>=(){}\[\];:,.\\'`"]*/;
       return token(seq(identifier_start, identifier_continue));
     },
 
     // comment
     comment: ($) =>
       choice(
+        seq(field("start", "--"), field("content", alias(/[^\r\n]*/, $.comment_content))),
         seq(
-          field('start', '--'),
-          field('content', alias(/[^\r\n]*/, $.comment_content))
+          field("start", alias($._block_comment_start, "[[")),
+          field("content", alias($._block_comment_content, $.comment_content)),
+          field("end", alias($._block_comment_end, "]]")),
         ),
-        seq(
-          field('start', alias($._block_comment_start, '[[')),
-          field('content', alias($._block_comment_content, $.comment_content)),
-          field('end', alias($._block_comment_end, ']]'))
-        )
       ),
   },
 });
